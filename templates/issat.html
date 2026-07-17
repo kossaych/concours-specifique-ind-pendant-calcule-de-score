@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import field %}
+{% block title %}{{ school.name }} | Engineering Admission Calculator{% endblock %}
+
+{% block content %}
+<h1 class="mb-1">{{ school.name }}</h1>
+<p class="text-secondary mb-4">{{ school.full_name }}</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Enter your scores</h5>
+
+        {% if errors %}
+        <div class="alert alert-danger">
+          Please fix the highlighted fields below.
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('issat') }}" novalidate>
+          <div class="row g-3">
+            {{ field("mb", "Bac average (MB)", errors, submitted, min=0, max=20) }}
+            {{ field("m1", "M1", errors, submitted, min=0, max=20) }}
+            {{ field("m2", "M2", errors, submitted, min=0, max=20) }}
+            {{ field("m3", "M3", errors, submitted, min=0, max=20) }}
+          </div>
+          <button type="submit" class="btn btn-primary mt-4">Calculate score</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-4 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Formula</h6>
+        <p class="small text-secondary mb-0 font-monospace">
+          Score = ((2×M1 + 2×M2 + M3) / 5) + 2×(MB − 12)
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if result %}
+    <div class="card shadow-sm result-card">
+      <div class="card-body">
+        <h5 class="card-title">Your result</h5>
+        <div class="display-5 fw-bold text-primary mb-3">{{ result.calculated_score }}</div>
+        <h6 class="text-secondary">Inputs used</h6>
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item bg-transparent">Bac average (MB): {{ result.inputs.mb }}</li>
+          <li class="list-group-item bg-transparent">M1 / M2 / M3: {{ result.inputs.m1 }} / {{ result.inputs.m2 }} / {{ result.inputs.m3 }}</li>
+        </ul>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm h-100">
+      <div class="card-body d-flex align-items-center justify-content-center text-secondary">
+        <p class="mb-0 text-center">Fill in the form to see your estimated score here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

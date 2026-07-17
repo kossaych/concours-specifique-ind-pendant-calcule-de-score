@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import field %}
+{% block title %}{{ school.name }} | Engineering Admission Calculator{% endblock %}
+
+{% block content %}
+<h1 class="mb-1">{{ school.name }}</h1>
+<p class="text-secondary mb-4">{{ school.full_name }}</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Enter your scores</h5>
+
+        {% if errors %}
+        <div class="alert alert-danger">
+          Please fix the highlighted fields below.
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('insat') }}" novalidate>
+          <h6 class="text-secondary mt-2">General</h6>
+          <div class="row g-3">
+            {{ field("mb", "Bac average (MB)", errors, submitted, min=0, max=20) }}
+            {{ field("birth_year", "Birth year", errors, submitted, type="number", step="1", min=1960, max=2015) }}
+          </div>
+
+          <h6 class="text-secondary mt-4">Yearly averages</h6>
+          <div class="row g-3">
+            {{ field("m1", "M1", errors, submitted, min=0, max=20) }}
+            {{ field("m2", "M2", errors, submitted, min=0, max=20) }}
+            {{ field("m3", "M3", errors, submitted, min=0, max=20) }}
+          </div>
+
+          <h6 class="text-secondary mt-4">Class ranking &mdash; year 1</h6>
+          <div class="row g-3">
+            {{ field("rank1", "Rank 1", errors, submitted, type="number", step="1", min=1) }}
+            {{ field("effectif1", "Effectif 1", errors, submitted, type="number", step="1", min=1) }}
+          </div>
+
+          <h6 class="text-secondary mt-4">Class ranking &mdash; year 2</h6>
+          <div class="row g-3">
+            {{ field("rank2", "Rank 2", errors, submitted, type="number", step="1", min=1) }}
+            {{ field("effectif2", "Effectif 2", errors, submitted, type="number", step="1", min=1) }}
+          </div>
+
+          <h6 class="text-secondary mt-4">Class ranking &mdash; year 3</h6>
+          <div class="row g-3">
+            {{ field("rank3", "Rank 3", errors, submitted, type="number", step="1", min=1) }}
+            {{ field("effectif3", "Effectif 3", errors, submitted, type="number", step="1", min=1) }}
+          </div>
+
+          <button type="submit" class="btn btn-primary mt-4">Calculate score</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-4 shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Formula overview</h6>
+        <p class="small text-secondary mb-1 font-monospace">Mg = (M1 + 2×M2 + M3) / 4</p>
+        <p class="small text-secondary mb-1 font-monospace">M = 100 if Mg ≥ 15, else 20×(Mg − 10)</p>
+        <p class="small text-secondary mb-1 font-monospace">ri = (Rank − 1) / Effectif &nbsp;→&nbsp; Ri = 100 − 700×ri/3 if ri &lt; 0.3, else 0</p>
+        <p class="small text-secondary mb-1 font-monospace">R = (R1 + R2 + R3) / 3</p>
+        <p class="small text-secondary mb-1 font-monospace">B1 = 5 if BirthYear ≥ (CompetitionYear − 22), else 0</p>
+        <p class="small text-secondary mb-1 font-monospace">B2 = 10 / 7 / 5 / 0 depending on Bac average</p>
+        <p class="small text-secondary mb-0 font-monospace">Total = 0.5×M + 0.5×R + B1 + B2</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if result %}
+    <div class="card shadow-sm result-card">
+      <div class="card-body">
+        <h5 class="card-title">Your result</h5>
+        <div class="display-5 fw-bold text-primary mb-3">{{ result.calculated_score }}</div>
+
+        <h6 class="text-secondary">Intermediate values</h6>
+        <ul class="list-group list-group-flush small mb-3">
+          <li class="list-group-item bg-transparent">Mg (weighted average): {{ result.intermediate.mg }}</li>
+          <li class="list-group-item bg-transparent">M: {{ result.intermediate.m_value }}</li>
+          <li class="list-group-item bg-transparent">R1 / R2 / R3: {{ result.intermediate.r1 }} / {{ result.intermediate.r2 }} / {{ result.intermediate.r3 }}</li>
+          <li class="list-group-item bg-transparent">R (average): {{ result.intermediate.r_average }}</li>
+          <li class="list-group-item bg-transparent">B1 (age bonus): {{ result.intermediate.b1 }}</li>
+          <li class="list-group-item bg-transparent">B2 (Bac bonus): {{ result.intermediate.b2 }}</li>
+        </ul>
+
+        <h6 class="text-secondary">Inputs used</h6>
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item bg-transparent">Bac average (MB): {{ result.inputs.mb }}</li>
+          <li class="list-group-item bg-transparent">Birth year: {{ result.inputs.birth_year }}</li>
+          <li class="list-group-item bg-transparent">M1 / M2 / M3: {{ result.inputs.m1 }} / {{ result.inputs.m2 }} / {{ result.inputs.m3 }}</li>
+          <li class="list-group-item bg-transparent">Rank1/Eff1: {{ result.inputs.rank1 }}/{{ result.inputs.effectif1 }}</li>
+          <li class="list-group-item bg-transparent">Rank2/Eff2: {{ result.inputs.rank2 }}/{{ result.inputs.effectif2 }}</li>
+          <li class="list-group-item bg-transparent">Rank3/Eff3: {{ result.inputs.rank3 }}/{{ result.inputs.effectif3 }}</li>
+        </ul>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm h-100">
+      <div class="card-body d-flex align-items-center justify-content-center text-secondary">
+        <p class="mb-0 text-center">Fill in the form to see your estimated score and breakdown here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

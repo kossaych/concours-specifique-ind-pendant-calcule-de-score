@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Home | Engineering Admission Calculator{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+  <h1 class="fw-bold">Engineering Admission Score Calculator</h1>
+  <p class="text-secondary col-lg-8 mx-auto">
+    Estimate your admission score for Tunisian engineering schools based on the
+    Concours Spécifique formulas. Pick a school below to get started &mdash; no
+    account needed.
+  </p>
+</div>
+
+<div class="row g-4">
+  {% for slug, school in schools.items() %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 school-card shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h3 class="card-title">{{ school.name }}</h3>
+        <p class="card-subtitle text-secondary small mb-3">{{ school.full_name }}</p>
+        <p class="card-text flex-grow-1">{{ school.description }}</p>
+        <a href="{{ url_for(slug) }}" class="btn btn-primary mt-auto">Calculate</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
